@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Plus, Trash2, CheckCircle2, Circle, ListTodo } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 
@@ -15,16 +15,27 @@ interface Todo {
   createdAt: number
 }
 
-function App() {
-  const [todos, setTodos] = useState<Todo[]>(() => {
-    const saved = localStorage.getItem('todos')
-    if (saved) return JSON.parse(saved)
+const STORAGE_KEY = 'todos'
+
+// A truncated write or a hand-edited value leaves unparseable JSON behind.
+// Returning [] keeps the app usable instead of throwing before first paint.
+function loadTodos(): Todo[] {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    const parsed: unknown = saved ? JSON.parse(saved) : []
+    return Array.isArray(parsed) ? (parsed as Todo[]) : []
+  } catch {
     return []
-  })
+  }
+}
+
+function App() {
+  const [todos, setTodos] = useState<Todo[]>(loadTodos)
   const [input, setInput] = useState('')
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
-    localStorage.setItem('todos', JSON.stringify(todos))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos))
   }, [todos])
 
   const addTodo = (e?: React.FormEvent) => {
@@ -49,6 +60,7 @@ function App() {
   }
 
   const deleteTodo = (id: string) => {
+    if (!confirm('Hapus tugas ini?')) return
     setTodos(todos.filter(todo => todo.id !== id))
   }
 
@@ -59,35 +71,38 @@ function App() {
       <div className="max-w-md mx-auto">
         <header className="mb-8 text-center">
           <div className="flex items-center justify-center gap-2 mb-2">
-            <ListTodo className="w-8 h-8 text-indigo-600" />
+            <ListTodo className="w-8 h-8 text-indigo-600" aria-hidden="true" />
             <h1 className="text-3xl font-bold tracking-tight">TugasKu</h1>
           </div>
-          <p className="text-slate-500">Kelola tugas harian Anda dengan mudah</p>
+          <p className="text-slate-600">Kelola tugas harian Anda dengan mudah</p>
         </header>
 
         <main className="bg-white rounded-2xl shadow-xl shadow-slate-200/60 overflow-hidden border border-slate-100">
           <form onSubmit={addTodo} className="p-6 border-b border-slate-100 bg-slate-50/50">
+            <label htmlFor="new-todo" className="sr-only">Tugas baru</label>
             <div className="flex gap-2">
               <input
+                id="new-todo"
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Apa yang ingin dikerjakan?"
-                className="flex-1 px-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white transition-all"
+                className="flex-1 min-w-0 px-4 py-2 rounded-xl border border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:border-transparent bg-white transition-all"
               />
               <button
                 type="submit"
-                className="bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-xl transition-colors shadow-lg shadow-indigo-200"
+                aria-label="Tambah tugas"
+                className="bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-xl transition-colors shadow-lg shadow-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600"
               >
-                <Plus className="w-6 h-6" />
+                <Plus className="w-6 h-6" aria-hidden="true" />
               </button>
             </div>
           </form>
 
           <div className="p-2">
-            <div className="px-4 py-2 flex justify-between items-center text-xs font-semibold text-slate-400 uppercase tracking-wider">
+            <div className="px-4 py-2 flex justify-between items-center text-xs font-semibold text-slate-600 uppercase tracking-wider">
               <span>Tugas</span>
-              <span>{completedCount} / {todos.length} Selesai</span>
+              <span>{completedCount} / {todos.length} selesai</span>
             </div>
 
             <ul className="space-y-1">
@@ -95,37 +110,42 @@ function App() {
                 {todos.map((todo) => (
                   <motion.li
                     key={todo.id}
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
+                    exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -20 }}
                     className="group flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors"
                   >
                     <button
+                      type="button"
                       onClick={() => toggleTodo(todo.id)}
+                      aria-pressed={todo.completed}
+                      aria-label={todo.completed ? `Tandai "${todo.text}" belum selesai` : `Tandai "${todo.text}" selesai`}
                       className={cn(
-                        "transition-colors",
-                        todo.completed ? "text-emerald-500" : "text-slate-300 hover:text-slate-400"
+                        "p-1 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
+                        todo.completed ? "text-emerald-600" : "text-slate-500 hover:text-slate-700"
                       )}
                     >
                       {todo.completed ? (
-                        <CheckCircle2 className="w-6 h-6" />
+                        <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
                       ) : (
-                        <Circle className="w-6 h-6" />
+                        <Circle className="w-6 h-6" aria-hidden="true" />
                       )}
                     </button>
 
                     <span className={cn(
                       "flex-1 text-slate-700 transition-all",
-                      todo.completed && "line-through text-slate-400"
+                      todo.completed && "line-through text-slate-500"
                     )}>
                       {todo.text}
                     </span>
 
                     <button
+                      type="button"
                       onClick={() => deleteTodo(todo.id)}
-                      className="opacity-0 group-hover:opacity-100 p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                      aria-label={`Hapus "${todo.text}"`}
+                      className="opacity-0 group-hover:opacity-100 max-sm:opacity-100 p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                     >
-                      <Trash2 className="w-5 h-5" />
+                      <Trash2 className="w-5 h-5" aria-hidden="true" />
                     </button>
                   </motion.li>
                 ))}
@@ -133,20 +153,16 @@ function App() {
 
               {todos.length === 0 && (
                 <motion.div
-                  initial={{ opacity: 0 }}
+                  initial={reduceMotion ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="py-12 text-center text-slate-400"
+                  className="py-12 px-4 text-center text-slate-600"
                 >
-                  <p>Belum ada tugas. Tambahkan satu!</p>
+                  <p>Belum ada tugas. Tambahkan satu di kolom atas.</p>
                 </motion.div>
               )}
             </ul>
           </div>
         </main>
-
-        <footer className="mt-8 text-center text-slate-400 text-sm">
-          Built with React & Tailwind CSS
-        </footer>
       </div>
     </div>
   )
