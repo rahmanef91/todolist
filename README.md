@@ -17,8 +17,8 @@ Aplikasi ini tidak memiliki backend atau sinkronisasi antarperangkat. Data tersi
 Prasyarat: Node.js dan npm yang kompatibel dengan dependensi proyek.
 
 ```bash
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
 Buka alamat lokal yang ditampilkan Vite di terminal.
@@ -28,13 +28,13 @@ Buka alamat lokal yang ditampilkan Vite di terminal.
 Skrip yang tersedia di `package.json`:
 
 ```bash
-npm run lint
-npm run build
-npm run preview
-npm run env:check
+bun run lint
+bun run build
+bun run preview
+bun run env:check
 ```
 
-`npm run build` menjalankan pemeriksaan TypeScript lalu membuat build Vite. Jalankan `npm run preview` setelah build untuk menyajikan hasil build secara lokal.
+`bun run build` menjalankan pemeriksaan TypeScript lalu membuat build Vite. Jalankan `bun run preview` setelah build untuk menyajikan hasil build secara lokal.
 
 Repositori ini tidak mendefinisikan skrip pengujian otomatis. Perintah di atas dicantumkan sebagai skrip yang tersedia, bukan sebagai hasil pengujian yang telah dijalankan.
 

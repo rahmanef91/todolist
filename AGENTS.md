@@ -12,13 +12,13 @@ A habit and task tracker built with Vite, React and Tailwind. Local state, no ba
 
 | what | command |
 |---|---|
-| install | `npm ci` |
-| dev | `npm run dev` |
-| build | `npm run build` |
-| preview | `npm run preview` |
-| typecheck | `npm run typecheck` |
-| lint | `npm run lint` |
-| env check | `npm run env:check` |
+| install | `bun install --frozen-lockfile` |
+| dev | `bun run dev` |
+| build | `bun run build` |
+| preview | `bun run preview` |
+| typecheck | `bun run typecheck` |
+| lint | `bun run lint` |
+| env check | `bun run env:check` |
 
 ## Layout
 
@@ -29,7 +29,7 @@ A habit and task tracker built with Vite, React and Tailwind. Local state, no ba
 
 ## Env
 
-No runtime env is required. `.env.example` exists for parity; `npm run env:check` keeps it honest.
+No runtime env is required. `.env.example` exists for parity; `bun run env:check` keeps it honest.
 
 ## Design direction
 
@@ -45,4 +45,4 @@ No runtime env is required. `.env.example` exists for parity; `npm run env:check
 
 ## Verify a change
 
-`npm run build && npm run typecheck && npm run env:check`
+`bun run build && bun run typecheck && bun run env:check`
