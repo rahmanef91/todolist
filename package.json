@@ -1,13 +1,15 @@
 {
-  "name": "temp-react",
+  "name": "tugas-ku",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "env:check": "node scripts/env-check.mjs"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.1",
