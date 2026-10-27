@@ -1,4 +1,4 @@
-# TugasKu — To-do list
+# TugasKu: aplikasi to-do list
 
 Aplikasi web sederhana untuk mencatat dan mengelola tugas harian. Dibangun dengan React, TypeScript, dan Vite.
 
@@ -6,7 +6,7 @@ Aplikasi web sederhana untuk mencatat dan mengelola tugas harian. Dibangun denga
 
 - Menambahkan tugas.
 - Menandai tugas selesai atau belum selesai.
-- Menghapus tugas.
+- Menghapus tugas, dengan konfirmasi sebelum dihapus.
 - Menampilkan jumlah tugas yang selesai dibandingkan dengan jumlah seluruh tugas.
 - Menyimpan daftar tugas di `localStorage` pada browser yang digunakan.
 
@@ -31,6 +31,7 @@ Skrip yang tersedia di `package.json`:
 npm run lint
 npm run build
 npm run preview
+npm run env:check
 ```
 
 `npm run build` menjalankan pemeriksaan TypeScript lalu membuat build Vite. Jalankan `npm run preview` setelah build untuk menyajikan hasil build secara lokal.
@@ -39,11 +40,11 @@ Repositori ini tidak mendefinisikan skrip pengujian otomatis. Perintah di atas d
 
 ## Struktur utama
 
-- `src/App.tsx` — antarmuka dan logika daftar tugas.
-- `src/main.tsx` — titik masuk aplikasi React.
-- `src/index.css` — gaya global.
-- `index.html` — dokumen HTML utama.
-- `vite.config.ts`, `tsconfig*.json`, `eslint.config.js` — konfigurasi alat pengembangan, TypeScript, dan lint.
+- `src/App.tsx`: antarmuka dan logika daftar tugas.
+- `src/main.tsx`: titik masuk aplikasi React.
+- `src/index.css`: gaya global.
+- `index.html`: dokumen HTML utama.
+- `vite.config.ts`, `tsconfig*.json`, `eslint.config.js`: konfigurasi alat pengembangan, TypeScript, dan lint.
 
 ## Batasan
 
